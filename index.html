@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Ponto">
+    <meta name="theme-color" content="#064e3b">
+
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23065f46'/><circle cx='50' cy='50' r='35' fill='none' stroke='white' stroke-width='6'/><path d='M50 25 V50 H70' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23065f46'/><circle cx='50' cy='50' r='35' fill='none' stroke='white' stroke-width='6'/><path d='M50 25 V50 H70' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/></svg>">
+
+    <title>Ponto Digital Pro</title>
+    
+    <style>
+        :root {
+            --verde-fundo: #064e3b;
+            --verde-card: #065f46;
+            --verde-claro: #10b981;
+            --branco: #f0fdf4;
+            --vermelho: #ef4444;
+            --amarelo: #f59e0b;
+        }
+
+        body { 
+            font-family: -apple-system, system-ui, sans-serif;
+            background-color: var(--verde-fundo); 
+            color: var(--branco); 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            padding: env(safe-area-inset-top) 20px 40px 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--verde-card);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            margin-top: 10px;
+        }
+
+        h2 { text-align: center; font-weight: 300; margin: 0 0 20px 0; }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 11px; color: var(--verde-claro); margin-bottom: 6px; font-weight: 800; text-transform: uppercase; }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .btn-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 25px; }
+        
+        button {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 18px;
+            font-weight: bold;
+            font-size: 13px;
+            text-transform: uppercase;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .btn-salvar { background: linear-gradient(135deg, #059669, #10b981); }
+        .btn-corrigir { background: var(--amarelo); color: #000; }
+        .btn-ver { background: #374151; }
+        .btn-txt { background: #4f46e5; }
+        .btn-limpar { background: transparent; border: 1px solid var(--vermelho); color: var(--vermelho); margin-top: 10px; font-size: 11px; padding: 10px; }
+
+        button:active { transform: scale(0.96); opacity: 0.8; }
+
+        #area-relatorio {
+            width: 100%;
+            margin-top: 25px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            display: none;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { padding: 12px; color: var(--verde-claro); border-bottom: 2px solid rgba(255,255,255,0.1); }
+        td { padding: 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h2>Ponto Digital</h2>
+        
+        <div class="input-group">
+            <label>Funcionário</label>
+            <input type="text" id="nome" placeholder="Seu nome">
+        </div>
+
+        <div class="input-group">
+            <label>Data</label>
+            <input type="date" id="data">
+        </div>
+
+        <div class="grid">
+            <div class="input-group"><label>Entrada</label><input type="time" id="e1"></div>
+            <div class="input-group"><label>S. Almoço</label><input type="time" id="s1"></div>
+            <div class="input-group"><label>V. Almoço</label><input type="time" id="e2"></div>
+            <div class="input-group"><label>Saída</label><input type="time" id="s2"></div>
+        </div>
+
+        <div class="btn-stack">
+            <button class="btn-salvar" onclick="salvar()">Registrar Batida</button>
+            <button class="btn-corrigir" onclick="corrigirUltima()">Corrigir Última Batida</button>
+            <button class="btn-ver" onclick="exibir()">Ver Histórico</button>
+            <button class="btn-txt" onclick="exportar()">Exportar TXT</button>
+            <button class="btn-limpar" onclick="limparMes()">Limpar Todo o Mês</button>
+        </div>
+
+        <div id="area-relatorio">
+            <table>
+                <thead><tr><th>Data</th><th>E</th><th>S1</th><th>V1</th><th>S</th></tr></thead>
+                <tbody id="corpo-tabela"></tbody>
+            </table>
+        </div>
+    </div>
+
+<script>
+    document.getElementById('data').valueAsDate = new Date();
+
+    function salvar() {
+        const dados = {
+            n: document.getElementById('nome').value || "Usuário",
+            d: document.getElementById('data').value,
+            e: document.getElementById('e1').value || "--:--",
+            s1: document.getElementById('s1').value || "--:--",
+            e2: document.getElementById('e2').value || "--:--",
+            s: document.getElementById('s2').value || "--:--"
+        };
+
+        let lista = JSON.parse(localStorage.getItem('ponto_pwa_db') || '[]');
+        lista.push(dados);
+        localStorage.setItem('ponto_pwa_db', JSON.stringify(lista));
+        alert("✅ Ponto registrado!");
+        if(document.getElementById('area-relatorio').style.display === 'block') exibir();
+    }
+
+    function corrigirUltima() {
+        let lista = JSON.parse(localStorage.getItem('ponto_pwa_db') || '[]');
+        if(lista.length === 0) return alert("Nenhum registro para corrigir.");
+
+        // Pega o último e remove da lista
+        const ultimo = lista.pop();
+        
+        // Preenche os campos com os dados do último
+        document.getElementById('nome').value = ultimo.n;
+        document.getElementById('data').value = ultimo.d;
+        document.getElementById('e1').value = ultimo.e;
+        document.getElementById('s1').value = ultimo.s1;
+        document.getElementById('e2').value = ultimo.e2;
+        document.getElementById('s2').value = ultimo.s;
+
+        // Atualiza o banco sem o último registro (ele será salvo novamente ao clicar em Registrar)
+        localStorage.setItem('ponto_pwa_db', JSON.stringify(lista));
+        alert("Dados carregados! Ajuste o que precisar e clique em 'Registrar Batida'.");
+        exibir();
+    }
+
+    function limparMes() {
+        if(confirm("ATENÇÃO: Isso apagará TODOS os registros do mês. Confirma?")) {
+            localStorage.removeItem('ponto_pwa_db');
+            alert("Mês limpo!");
+            location.reload();
+        }
+    }
+
+    function exibir() {
+        const lista = JSON.parse(localStorage.getItem('ponto_pwa_db') || '[]');
+        const corpo = document.getElementById('corpo-tabela');
+        corpo.innerHTML = '';
+        if(lista.length === 0) {
+            document.getElementById('area-relatorio').style.display = 'none';
+            return;
+        }
+
+        lista.forEach(i => {
+            corpo.innerHTML += `<tr>
+                <td>${i.d.split('-').reverse().slice(0,2).join('/')}</td>
+                <td>${i.e}</td><td>${i.s1}</td><td>${i.e2}</td><td>${i.s}</td>
+            </tr>`;
+        });
+        document.getElementById('area-relatorio').style.display = 'block';
+    }
+
+    function exportar() {
+        const lista = JSON.parse(localStorage.getItem('ponto_pwa_db') || '[]');
+        if(lista.length === 0) return alert("Sem dados.");
+        let txt = "RELATÓRIO DE PONTO\n\n";
+        lista.forEach(i => {
+            txt += `DATA: ${i.d} | ${i.n}\nHORAS: ${i.e} | ${i.s1} | ${i.e2} | ${i.s}\n------------------\n`;
+        });
+        const blob = new Blob([txt], {type: 'text/plain'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'ponto_mensal.txt';
+        link.click();
+    }
+</script>
+
+</body>
+</html>
